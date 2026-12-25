@@ -65,9 +65,9 @@ Each class has a base risk (0 = safe, 1 = unsafe):
 
 On top of the base risk:
 
-- **Hard hazards** (trees, water, roads, structures) raise the risk of nearby pixels too. This extra risk fades over about 30 px (`BUFFER`).
-- **The fisheye edge** is penalised because the image there is far away and blurry (`EDGE_PEN`).
-- **The landing circle** has a radius of 22 px (`FOOT`). A spot's score is `0.7 × mean + 0.3 × max` of the risk inside the circle. A circle may not overlap the ignore mask.
+- **Hard hazards** (trees, water, roads, structures) raise the risk of nearby pixels too. Each pixel's risk is `0.8 × base + 0.4 × exp(-d / BUFFER)`, where `d` is the distance in px to the nearest hard-hazard pixel and `BUFFER` is 30. Hard-hazard pixels themselves get only `0.8 × base`, so a tree pixel scores 0.72 and grass right beside it about 0.43. Open grass far from any hazard scores 0.04, not 0.05.
+- **The fisheye edge** is penalised because the image there is far away and blurry: `EDGE_PEN × (r - 0.35)²` is added once the normalised distance `r` from the image centre passes 0.35 (`EDGE_PEN` is 0.5). Pixel risk is capped at 1, and masked pixels are set to 1.
+- **The landing circle** has a radius of 22 px (`FOOT`). A spot's score is `0.7 × mean + 0.3 × max` of the risk inside the circle. A circle may not overlap the ignore mask and must fit inside the image.
 - **Spots are kept at least 90 px apart**, so the three picks are different places.
 
 **Verdict** for the best spot: `GOOD` if the score is below 0.08, `OK` if it is below 0.15, and `RISKY` otherwise.
